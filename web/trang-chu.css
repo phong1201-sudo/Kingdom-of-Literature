@@ -1,0 +1,11 @@
+.the-game {
+  display: flex; align-items: center; gap: 12px;
+  min-height: 64px;
+  color: inherit; text-decoration: none;
+}
+a.the-game { border: 2px solid var(--chinh); }
+a.the-game:active { background: #f3e6cc; }
+.the-game.khoa { opacity: .55; }
+.bieu-tuong-game { font-size: 32px; flex: 0 0 auto; }
+.chu-game { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
+.chu-game strong { overflow-wrap: anywhere; }

@@ -1,0 +1,13 @@
+{
+  "name": "kingdom-of-literature",
+  "private": true,
+  "type": "module",
+  "description": "Vương Quốc Ngôn Từ — series mini-game rèn kỹ năng Ngữ văn. App offline; nội dung thật nạp tại máy.",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\"",
+    "kiem-tra": "node tools/kiem-tra-noi-dung.js"
+  },
+  "dependencies": {
+    "mammoth": "^1.8.0"
+  }
+}

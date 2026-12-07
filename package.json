@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Vương Quốc Ngôn Từ — series mini-game rèn kỹ năng Ngữ văn. App offline; nội dung thật nạp tại máy.",
   "scripts": {
-    "test": "node --test \"tests/*.test.js\"",
+    "test": "node tools/chay-test.js",
     "kiem-tra": "node tools/kiem-tra-noi-dung.js",
     "chay": "node tools/chay-thu.js",
     "nguon": "node tools/nguon-noi-dung.js"

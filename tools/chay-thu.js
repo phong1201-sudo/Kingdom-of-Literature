@@ -99,6 +99,7 @@ export async function danhSachBo(game, nhap) {
     if (!nhap && (laMau || bo.trang_thai !== 'da_doi_chieu')) continue;
     ketQua.push({
       id: bo.id,
+      game: bo.game,
       tieu_de: bo.tieu_de ?? bo.id,
       trang_thai: bo.trang_thai,
       so_nhiem_vu: bo.nhiem_vu.length,
@@ -123,6 +124,11 @@ export function taoServer() {
       }
       if (url.pathname === '/api/bo') {
         const ds = await danhSachBo(url.searchParams.get('game'), url.searchParams.get('nhap') === '1');
+        return gui(res, 200, MIME['.json'], JSON.stringify(ds));
+      }
+      // Giống file tĩnh mà tools/dung-site.js sinh cho GitHub Pages: giao diện đọc cùng một đường dẫn ở cả hai nơi.
+      if (url.pathname === '/content/_mau/danh-sach.json') {
+        const ds = (await danhSachBo(null, true)).filter((b) => b.duong_dan.startsWith('content/_mau/'));
         return gui(res, 200, MIME['.json'], JSON.stringify(ds));
       }
       // Bộ ngoài _mau/ (nội dung thật, chỉ có trên máy này): server chạy thử phục vụ file .json

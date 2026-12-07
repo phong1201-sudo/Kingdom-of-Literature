@@ -5,8 +5,9 @@ import { chamTuKhoa, tachTu, chuanHoa } from '../core/cham-tu-khoa.js';
 import { layCacManh } from '../core/van-ban.js';
 import { dungVanBan, capNhatGach } from '../shared/doc-van-ban.js';
 import { h, hoiXacNhan, batLoiToanTrang, cheDoNhap } from '../shared/giao-dien.js';
-import { danhSachBoServer, taiBo } from '../shared/nguon-bo.js';
+import { danhSachBoMau, danhSachBoTrenMay, taiBo, taiBoTrenMay } from '../shared/nguon-bo.js';
 import { docLuu, ghiLuu } from '../shared/luu-tru.js';
+import { dangKyPwa } from '../shared/pwa.js';
 import { theme, duongDanAsset } from './theme.js';
 
 const KHOA_LUU = 'nguvan_g01';
@@ -57,7 +58,7 @@ function vaoNhiemVu(i) {
 
 function luuDangChoi() {
   capNhatDuLieu((d) => {
-    d.dang_choi[tt.bo.id] = { iNv: tt.ketQua.length, ketQua: tt.ketQua };
+    d.dang_choi[tt.khoa] = { iNv: tt.ketQua.length, ketQua: tt.ketQua };
   });
 }
 
@@ -103,12 +104,17 @@ function hienLoi(tieuDe, dsLoi, hanhDong) {
 
 async function layDanhSach() {
   const loi = [];
-  let ds = [];
+  const ds = [];
+  // Bộ nạp trên máy: luôn hiện (gắn nhãn "Nháp" nếu trang_thai là nhap).
   try {
-    ds = (await danhSachBoServer('G01', NHAP)).map((b) => ({ ...b, nguon: 'server' }));
+    const may = await danhSachBoTrenMay('G01');
+    may.sort((a, b) => String(b.luc_nap).localeCompare(String(a.luc_nap)));
+    ds.push(...may.map((b) => ({ ...b, nguon: 'may' })));
   } catch (e) {
-    loi.push(e.message);
+    loi.push(`Không đọc được bài trên máy: ${e.message}`);
   }
+  // Bộ mẫu kỹ thuật: chỉ ở chế độ thử.
+  if (NHAP) ds.push(...(await danhSachBoMau('G01')).map((b) => ({ ...b, nguon: 'mau' })));
   return { ds, loi };
 }
 
@@ -118,11 +124,13 @@ async function manChonBo() {
   const du = docDuLieu();
 
   const the = ds.map((b) => {
-    const dang = du.dang_choi[b.id];
-    const ganNhat = du.gan_nhat[b.id];
+    const khoa = khoaTienTrinh(b);
+    const dang = du.dang_choi[khoa];
+    const ganNhat = du.gan_nhat[khoa];
     return h('div', { class: 'the the-bo' },
       h('div', {}, h('strong', {}, b.tieu_de),
-        b.trang_thai === 'nhap' ? h('span', { class: 'nhan nhan-nhap', style: { marginLeft: '8px' } }, 'Nháp') : null),
+        b.trang_thai === 'nhap' ? h('span', { class: 'nhan nhan-nhap', style: { marginLeft: '8px' } }, 'Nháp') : null,
+        b.nguon === 'mau' ? h('span', { class: 'nhan', style: { marginLeft: '8px' } }, 'Bộ mẫu') : null),
       h('div', { class: 'nho' }, `${b.so_nhiem_vu} nhiệm vụ`,
         ganNhat ? ` · Lần trước: ${ganNhat.so_dat}/${ganNhat.tong} đạt${ganNhat.perfect ? ' · PERFECT ⭐' : ''}` : ''),
       h('div', { class: 'hang-nut' },
@@ -138,19 +146,24 @@ async function manChonBo() {
     h('p', {}, h('a', { class: 'nho', href: `../${location.search}` }, '← Về trang chính')),
     loi.length ? h('div', { class: 'thong-bao-loi' }, loi.map((l) => h('p', {}, l))) : null,
     the.length ? the : h('div', { class: 'the' },
-      h('p', {}, 'Chưa có bộ bài nào.'),
-      h('p', { class: 'nho' }, NHAP
-        ? 'Không tìm thấy bộ nào, kể cả bộ mẫu.'
-        : 'Bộ nháp và bộ mẫu chỉ hiện khi mở chế độ thử (thêm ?nhap=1 vào địa chỉ).')),
-    NHAP ? h('p', { class: 'nho' }, 'Đang ở chế độ thử: hiện cả bộ nháp và bộ mẫu.') : null);
+      h('p', {}, 'Chưa có bộ bài nào trên máy này.'),
+      h('p', { class: 'nho' }, 'Về trang chính, bấm "Nạp bài" và chọn file Word soạn theo mẫu.'),
+      NHAP ? null : h('p', { class: 'nho' }, 'Bộ mẫu kỹ thuật chỉ hiện ở chế độ thử (thêm ?nhap=1 vào địa chỉ).'),
+      h('a', { class: 'nut nut-chinh nut-rong', href: `../${location.search}` }, '📥 Về trang chính để nạp bài')),
+    NHAP ? h('p', { class: 'nho' }, 'Đang ở chế độ thử: hiện cả bộ mẫu kỹ thuật.') : null);
+}
+
+/** Khóa lưu tiến trình: tách bộ trên máy với bộ mẫu dù trùng id. */
+function khoaTienTrinh(b) {
+  return `${b.nguon}:${b.id}`;
 }
 
 async function batDauBo(muc, dang) {
   veMan(dauTrang('🔍 Truy Tìm Bằng Chứng', false), h('p', { class: 'nho' }, 'Đang mở bộ…'));
-  const { bo, loi } = await taiBo(muc.duong_dan);
+  const { bo, loi } = muc.nguon === 'may' ? await taiBoTrenMay(muc.id) : await taiBo(muc.duong_dan);
   if (loi.length) return hienLoi('Bộ bài này có lỗi, chưa chơi được:', loi);
   const ketQua = dang && Array.isArray(dang.ketQua) && dang.ketQua.length < bo.nhiem_vu.length ? dang.ketQua : [];
-  tt = { bo, ketQua };
+  tt = { bo, ketQua, khoa: khoaTienTrinh(muc) };
   vaoNhiemVu(ketQua.length);
 }
 
@@ -471,11 +484,12 @@ function manTongKet() {
   if (tiLeTuKhoa !== null && tiLeTuKhoa < NGUONG_THAP) goiY.push('Con chưa gạch đúng từ khóa: tìm từ nói rõ đề hỏi về điều gì.');
 
   capNhatDuLieu((d) => {
-    delete d.dang_choi[tt.bo.id];
-    d.gan_nhat[tt.bo.id] = { so_dat: dem(MUC.DAT), tong, perfect, luc: new Date().toISOString() };
+    delete d.dang_choi[tt.khoa];
+    d.gan_nhat[tt.khoa] = { so_dat: dem(MUC.DAT), tong, perfect, luc: new Date().toISOString() };
   });
 
   const boDangChoi = tt.bo;
+  const khoaDangChoi = tt.khoa;
   veMan(
     dauTrang(tt.bo.tieu_de ?? 'Truy Tìm Bằng Chứng'),
     h('h1', {}, '🏁 Tổng kết'),
@@ -491,11 +505,12 @@ function manTongKet() {
           h('tr', {}, h('th', {}, '🎯 Độ chính xác'), h('td', {}, `${phanTram(chinhXac)} manh mối chọn đúng`))))),
     goiY.length ? h('div', { class: 'the' }, h('h3', {}, '💡 Lần sau thử'), h('ul', {}, goiY.map((g) => h('li', {}, g)))) : null,
     h('div', { class: 'hang-nut' },
-      h('button', { type: 'button', class: 'nut-chinh', onclick: () => { tt = { bo: boDangChoi, ketQua: [] }; vaoNhiemVu(0); } }, '🔁 Chơi lại'),
+      h('button', { type: 'button', class: 'nut-chinh', onclick: () => { tt = { bo: boDangChoi, ketQua: [], khoa: khoaDangChoi }; vaoNhiemVu(0); } }, '🔁 Chơi lại'),
       h('button', { type: 'button', onclick: () => { tt = null; manChonBo(); } }, 'Chọn bộ khác')));
 }
 
 // ---------- Khởi động ----------
 
 batLoiToanTrang();
+dangKyPwa();
 manChonBo();

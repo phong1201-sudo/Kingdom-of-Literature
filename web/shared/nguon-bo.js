@@ -1,20 +1,61 @@
 // Lấy danh sách bộ nhiệm vụ và tải một bộ. Không chứa nội dung học tập.
+// Hai nguồn: bộ nạp trên máy (IndexedDB, luôn hiện) và bộ mẫu content/_mau/ (chỉ khi ?nhap=1).
 import { kiemTraBo } from '../core/kiem-tra-noi-dung.js';
+import { layTatCaBo, layBo } from './kho-bo.js';
 
 /** Gốc web (thư mục web/ khi chạy thử, gốc site trên GitHub Pages). */
 export const GOC_WEB = new URL('../', import.meta.url);
 
-/**
- * Danh sách bộ trên server chạy thử (/api/bo).
- * @returns {Promise<Array<{id, tieu_de, trang_thai, so_nhiem_vu, duong_dan}>>}
- */
-export async function danhSachBoServer(game, nhap) {
-  const url = new URL(`api/bo?game=${encodeURIComponent(game)}&nhap=${nhap ? 1 : 0}`, GOC_WEB);
+async function docDanhSach(url) {
   const res = await fetch(url, { cache: 'no-store' });
-  if (!res.ok) throw new Error(`Không lấy được danh sách bộ (mã ${res.status})`);
+  if (!res.ok) throw new Error(`mã ${res.status}`);
   const ds = await res.json();
-  if (!Array.isArray(ds)) throw new Error('Danh sách bộ không đúng dạng');
+  if (!Array.isArray(ds)) throw new Error('không đúng dạng');
   return ds;
+}
+
+/**
+ * Bộ mẫu trong content/_mau/ của một game, đọc từ content/_mau/danh-sach.json:
+ * GitHub Pages có file tĩnh do tools/dung-site.js sinh; server chạy thử sinh file này từ cùng hàm với /api/bo.
+ * Dự phòng: /api/bo.
+ */
+export async function danhSachBoMau(game) {
+  let ds;
+  try {
+    ds = await docDanhSach(new URL('content/_mau/danh-sach.json', GOC_WEB));
+  } catch {
+    try {
+      ds = await docDanhSach(new URL(`api/bo?game=${encodeURIComponent(game)}&nhap=1`, GOC_WEB));
+    } catch {
+      return [];
+    }
+  }
+  return ds.filter((b) => b && b.game !== undefined ? b.game === game : true)
+    .filter((b) => String(b?.duong_dan ?? '').startsWith('content/_mau/'));
+}
+
+/** Bộ đã nạp trên máy của một game (tóm tắt để hiện danh sách). */
+export async function danhSachBoTrenMay(game) {
+  return (await layTatCaBo())
+    .filter((r) => r.bo?.game === game)
+    .map((r) => ({
+      id: r.id,
+      tieu_de: r.bo.tieu_de || r.id,
+      trang_thai: r.bo.trang_thai,
+      so_nhiem_vu: Array.isArray(r.bo.nhiem_vu) ? r.bo.nhiem_vu.length : 0,
+      luc_nap: r.luc_nap,
+    }));
+}
+
+/** Lấy một bộ trên máy và kiểm tra lại. Không ném lỗi: trả { bo, loi }. */
+export async function taiBoTrenMay(id) {
+  try {
+    const r = await layBo(id);
+    if (!r) return { bo: null, loi: ['Bộ này không còn trên máy (có thể đã bị xóa).'] };
+    return { bo: r.bo, loi: kiemTraBo(r.bo) };
+  } catch (e) {
+    return { bo: null, loi: [`Không đọc được bộ nhớ trên máy: ${e.message}`] };
+  }
 }
 
 /**

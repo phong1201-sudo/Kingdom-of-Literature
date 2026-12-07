@@ -9,3 +9,11 @@ a.the-game:active { background: #f3e6cc; }
 .bieu-tuong-game { font-size: 32px; flex: 0 0 auto; }
 .chu-game { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
 .chu-game strong { overflow-wrap: anywhere; }
+
+.the-da-nap { display: flex; align-items: center; gap: 10px; margin: 10px 0 0; padding: 10px 12px; }
+.chu-da-nap { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.chu-da-nap .nhan { margin-left: 6px; }
+.thanh-cong { border-color: var(--xanh); background: #eef7ee; }
+.canh-bao { margin: 8px 0; }
+.canh-bao summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: #8a4b00; }
+.canh-bao li { overflow-wrap: anywhere; }

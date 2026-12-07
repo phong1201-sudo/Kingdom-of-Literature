@@ -114,6 +114,16 @@ button:disabled { opacity: .5; cursor: default; }
   box-shadow: 0 10px 30px rgba(0,0,0,.3);
 }
 
+/* Thanh báo có bản mới (PWA). */
+.bang-cap-nhat {
+  position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 40;
+  width: calc(100% - 16px); max-width: 480px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: #1e3a5f; color: #fff;
+  border-radius: 12px; padding: 8px 10px 8px 14px;
+  box-shadow: 0 6px 18px rgba(0,0,0,.3);
+}
+
 /* Văn bản đọc: mảnh chọn được TRÔNG NHƯ CHỮ THƯỜNG cho tới khi được gạch. */
 .van-ban {
   font-size: 19px;

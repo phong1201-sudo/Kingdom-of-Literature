@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { chuyenVanBanSangBo } from '../tools/word-sang-json.js';
+import { chuyenVanBanSangBo } from '../core/word-sang-bo.js';
 
 // Lấy ví dụ G01 trong docs/MAU_NHAP_LIEU.md (khối ``` đầu tiên), bỏ phần "Nhiệm vụ 2. ..." để trống.
 const md = readFileSync(new URL('../docs/MAU_NHAP_LIEU.md', import.meta.url), 'utf8').replace(/\r\n/g, '\n');

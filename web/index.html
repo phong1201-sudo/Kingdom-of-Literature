@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#7a3e16">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="assets/app/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/app/icon-192.png">
+  <title>Vương Quốc Ngôn Từ – Ngữ Văn</title>
+  <link rel="stylesheet" href="shared/chung.css">
+  <link rel="stylesheet" href="trang-chu.css">
+</head>
+<body>
+  <main id="man" class="khung">
+    <h1>📚 Vương Quốc Ngôn Từ</h1>
+    <p class="nho">Mini-game rèn kỹ năng Ngữ văn</p>
+    <div id="ds-game"></div>
+
+    <section class="the" aria-labelledby="tieu-de-nap">
+      <h2 id="tieu-de-nap">📥 Bài trên máy này</h2>
+      <p class="nho">Chọn file Word (.docx) soạn theo mẫu, hoặc file .json. Bài chỉ lưu trong máy này, không tải lên mạng.</p>
+      <button type="button" id="nut-nap" class="nut-chinh nut-rong">📥 Nạp bài (.docx, .json)</button>
+      <input type="file" id="o-file" accept=".docx,.json,application/json,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+      <div id="ket-qua-nap" aria-live="polite"></div>
+      <div id="ds-da-nap"></div>
+    </section>
+  </main>
+  <noscript><p class="khung">Trò chơi cần bật JavaScript.</p></noscript>
+  <script type="module" src="trang-chu.js"></script>
+</body>
+</html>

@@ -3,3 +3,9 @@
 content/*/
 !content/_mau/
 *.docx
+
+# Thư viện cài bằng npm install
+node_modules/
+
+# Thư mục dựng cho GitHub Pages (tools/dung-site.js)
+site/
